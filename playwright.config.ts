@@ -54,7 +54,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `bun run preview --host ${previewHost} --port ${previewPort}`,
+    command: `bun run preview --ignore-lock --host ${previewHost} --port ${previewPort}`,
     url: previewURL,
     reuseExistingServer: true,
     stdout: "pipe",
