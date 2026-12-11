@@ -9,7 +9,7 @@ This repository is a static Astro site.
 - `src/layouts/`: shared page shells (`Layout.astro`).
 - `src/css/`: global and reset styles.
 - `src/assets/` and `public/`: images and static assets.
-- Root config: `astro.config.mjs`, `tsconfig.json`, `deno.json`, `bunfig.toml`.
+- Root config: `astro.config.mjs`, `cloudflare.config.ts`, `tsconfig.json`, `bunfig.toml`.
 
 ## Build, Test, and Development Commands
 
@@ -30,7 +30,8 @@ Use Bun for local workflows:
 
 Deployment note:
 
-- Deno Deploy pulls from the repository directly; `package.json` does not need `deploy` or `rollout` scripts.
+- `bun run preview:cloudflare`: build and upload `dist/` as a Cloudflare Workers Preview.
+- `bun run preview:cloudflare:staging`: deploy to the staging hostname. See the [Cloudflare deployment guide](meta/cloudflare-deployment.md) for account selection and production cutover.
 
 ## Coding Style & Naming Conventions
 

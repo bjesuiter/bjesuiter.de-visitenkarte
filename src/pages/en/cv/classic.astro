@@ -1,5 +1,6 @@
 ---
 const target = "/en/cv/";
+const canonicalURL = new URL(target, Astro.site);
 ---
 
 <!doctype html>
@@ -9,7 +10,7 @@ const target = "/en/cv/";
     <meta name="viewport" content="width=device-width" />
     <title>Redirecting…</title>
     <meta name="robots" content="noindex, follow" />
-    <link rel="canonical" href={`https://bjesuiter.de${target}`} />
+    <link rel="canonical" href={canonicalURL.href} />
     <meta http-equiv="refresh" content={`0;url=${target}`} />
     <script is:inline>
       window.location.replace("/en/cv/");

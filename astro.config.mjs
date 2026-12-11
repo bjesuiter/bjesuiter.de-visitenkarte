@@ -4,7 +4,7 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://bjesuiter.de",
+  site: "https://bjesuiter.dev",
   integrations: [
     icon({
       include: {
@@ -29,7 +29,6 @@ export default defineConfig({
       },
     }),
   ],
-  // output: "static",
   output: "static",
   // vite config needed for astro-font
   vite: {

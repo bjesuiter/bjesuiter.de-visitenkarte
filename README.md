@@ -1,5 +1,9 @@
 # Visitenkarte
 
+The site builds to static files in `dist/`. Use `bun run preview:cloudflare`
+for a Cloudflare Workers Preview. See the [deployment guide](meta/cloudflare-deployment.md)
+for account selection and the production DNS and HTTPS cutover.
+
 ## Original Concept
 
 Initial idea for this project: build the page like a real-world contact card with

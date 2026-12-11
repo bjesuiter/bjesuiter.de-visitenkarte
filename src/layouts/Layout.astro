@@ -24,7 +24,7 @@ const {
   printPreview = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://bjesuiter.de");
+const site = Astro.site ?? new URL("https://bjesuiter.dev");
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, site);
 const socialImageURL = new URL(image, site);
 ---
@@ -83,7 +83,7 @@ const socialImageURL = new URL(image, site);
     />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="bjesuiter.de" />
+    <meta property="og:site_name" content={site.hostname} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.href} />

@@ -9,6 +9,8 @@
     "build": "astro build",
     "prod": "bun run build",
     "preview": "astro preview",
+    "preview:cloudflare": "bun run build && cf previews deploy ./dist",
+    "preview:cloudflare:staging": "bun run build && cf deploy ./dist --mode staging",
     "check": "astro check",
     "test": "bun run check && bun run test:visual",
     "test:visual": "bun run build && playwright test",
@@ -37,6 +39,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
+    "cf": "1.1.0",
     "oxlint": "1.97.0",
     "prettier": "3.10.2",
     "prettier-plugin-astro": "1.1.2",
