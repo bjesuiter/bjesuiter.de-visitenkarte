@@ -68,7 +68,7 @@ Notes:
 
 - Baseline screenshots are committed to git.
 - Snapshot updates are manual only.
-- Tests currently keep animations enabled to stay close to the real page.
+- Homepage screenshots use reduced motion to capture the settled layout.
 - Playwright HTML reports and temporary test output are written under `tmp/playwright/`.
 
 ## References

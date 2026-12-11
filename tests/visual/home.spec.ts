@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const screenshotDelayMs = 250;
+test.use({ reducedMotion: "reduce" });
+
 const homepageCases = [
   { name: "de-homepage", path: "/de/" },
   { name: "en-homepage", path: "/en/" },
@@ -15,8 +16,17 @@ for (const homepage of homepageCases) {
 
     await expect(page).toHaveURL(new RegExp(`${escapeRegex(homepage.path)}$`));
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
 
-    await page.waitForTimeout(screenshotDelayMs);
+    const navigation = page.getByRole("navigation").first();
+    const portrait = page.locator("main img").first();
+    await expect(navigation).toBeVisible();
+    await expect(portrait).toBeVisible();
+    const navigationBox = (await navigation.boundingBox())!;
+    const portraitBox = (await portrait.boundingBox())!;
+    expect(navigationBox.y + navigationBox.height).toBeLessThanOrEqual(
+      portraitBox.y,
+    );
 
     await expect(page).toHaveScreenshot(`${homepage.name}.png`, {
       fullPage: true,

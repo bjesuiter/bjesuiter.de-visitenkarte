@@ -80,8 +80,9 @@ const navContent =
       };
 
 const wrapperClass =
-  "fixed inset-x-0 top-[0.9rem] z-[60] flex justify-center px-4 max-[520px]:top-[0.6rem] max-[520px]:px-[0.7rem] print:hidden";
-const spacerClass = "h-[calc(64.796875px+1.8rem)] print:hidden";
+  "fixed inset-x-0 top-[0.9rem] z-[60] flex justify-center px-4 max-[768px]:sticky max-[768px]:mb-[0.9rem] max-[520px]:top-[0.6rem] max-[520px]:px-0 print:hidden";
+const spacerClass =
+  "h-[calc(64.796875px+1.8rem)] max-[768px]:hidden print:hidden";
 const navClass =
   "max-w-full rounded-full border border-emerald-200/20 bg-[rgba(3,24,18,0.8)] shadow-[0_16px_34px_rgba(1,10,7,0.3),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-[18px] backdrop-saturate-[130%] max-[520px]:w-full max-[520px]:rounded-[28px]";
 const listClass =
