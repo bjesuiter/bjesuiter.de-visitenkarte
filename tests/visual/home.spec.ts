@@ -2,6 +2,13 @@ import { expect, test } from "@playwright/test";
 
 test.use({ reducedMotion: "reduce" });
 
+// Baselines show the default homepage; the opt-in facets homepage
+// (FACETS_HOMEPAGE=true) is covered by facets-home.spec.ts.
+test.skip(
+  process.env.FACETS_HOMEPAGE === "true",
+  "default homepage is not built with FACETS_HOMEPAGE=true",
+);
+
 const homepageCases = [
   { name: "de-homepage", path: "/de/" },
   { name: "en-homepage", path: "/en/" },
