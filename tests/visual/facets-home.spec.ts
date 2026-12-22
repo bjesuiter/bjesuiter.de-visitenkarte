@@ -279,7 +279,7 @@ test.describe("fragment anchors", () => {
     const compact = await summary.isVisible();
     if (compact) await summary.click();
 
-    for (const id of [...facetIds, "cv-support"]) {
+    for (const id of ["home", ...facetIds, "cv-support"]) {
       await expect(menu.locator(`a[href="#${id}"]`)).toBeVisible();
     }
 
@@ -287,6 +287,15 @@ test.describe("fragment anchors", () => {
     await expect(page).toHaveURL(/#codemonument$/);
     await expect(page.locator("#codemonument-title")).toBeInViewport();
     if (compact) await expect(menu).not.toHaveAttribute("open");
+    if (compact) await summary.click();
+    await menu.getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL(/#home$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    if (compact) await summary.click();
+    await expect(menu.locator('a[href="#home"]')).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
   });
 
   test("the side indicator follows scrolling between section anchors", async ({
@@ -305,7 +314,9 @@ test.describe("fragment anchors", () => {
     );
     const readIndicator = () =>
       menu.locator("nav").evaluate((nav) => {
-        const links = Array.from(nav.querySelectorAll("a"));
+        const links = Array.from(
+          nav.querySelectorAll<HTMLAnchorElement>("a[data-facet]"),
+        );
         const center = (link: HTMLAnchorElement) =>
           link.offsetTop + link.offsetHeight / 2;
         return {
