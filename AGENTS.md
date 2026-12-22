@@ -24,9 +24,15 @@ Use Bun for local workflows:
 - `bun run check`: run Astro and TypeScript diagnostics.
 - `bun run build`: produce static output in `dist/`.
 - `bun run preview`: preview the built site.
-- `bun run test`: run diagnostics, build, and visual regression tests.
-- `bun run test:visual`: build the site and run Playwright visual tests.
+- `bun run test`: run diagnostics, build, and visual regression tests for both homepage flag states.
+- `bun run test:visual`: build the site with `FACETS_HOMEPAGE=false` and run Playwright visual tests.
+- `bun run test:visual:facets`: build with `FACETS_HOMEPAGE=true` and run `tests/visual/facets-home.spec.ts`.
 - `bun run prettier`: format all files with Prettier.
+
+Feature flag:
+
+- `FACETS_HOMEPAGE` (build time, `true`/`false`, default `false`) switches `/`, `/de/` and `/en/` to the opt-in "Facetten" homepage (`src/components/facets/FacetsHome.astro`, content in `src/data/facets.ts`). Unset keeps the current homepage. Example: `FACETS_HOMEPAGE=true bun run build`. Any other value fails the build.
+- Keep profile links in `src/data/profiles.ts`; both homepages read them.
 
 Deployment note:
 

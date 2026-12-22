@@ -99,6 +99,7 @@ const socialImageURL = new URL(image, site);
     <meta name="twitter:image" content={socialImageURL.href} />
     <meta name="twitter:image:alt" content="Benjamin Jesuiter" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body class:list={["min-w-[300px] font-sans", bodyClass]}>
     <AstroFont

@@ -25,6 +25,25 @@ iteration.
 - add a full menu with "BJesuiter", "CodeMonument" und "Impressum"
 - add complete localization as english and german!
 
+## Facets homepage (feature flag)
+
+An alternative homepage ("Facetten", design direction "Bühne") is built only
+when the build-time flag is set:
+
+```bash
+FACETS_HOMEPAGE=true bun run build   # or: FACETS_HOMEPAGE=true bun run dev
+```
+
+- Unset or `false`: `/`, `/de/` and `/en/` render the current homepage.
+- `true`: the same routes render `src/components/facets/FacetsHome.astro`.
+- Any other value fails the build (`astro:env` schema in `astro.config.mjs`).
+- Copy is provisional; links come from `src/data/profiles.ts`, extra content
+  (pinned repos, blog posts) from `src/data/facets.ts`.
+- Motion: facet stages stack via CSS scroll-driven animations (view
+  timelines). Reduced motion and browsers without `animation-timeline` get a
+  static overlap. Fragment anchors: `#dev`, `#codemonument`, `#freelancing`,
+  `#business`, `#private`.
+
 ## Visual regression testing
 
 This repo includes a local Playwright-based visual regression setup.
@@ -59,7 +78,8 @@ bun run test
 Run only the visual checks:
 
 ```bash
-bun run test:visual
+bun run test:visual          # default homepage (FACETS_HOMEPAGE=false)
+bun run test:visual:facets   # facets homepage (FACETS_HOMEPAGE=true)
 ```
 
 Update baselines intentionally:

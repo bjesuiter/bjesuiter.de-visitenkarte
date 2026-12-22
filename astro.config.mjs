@@ -1,6 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,6 +15,14 @@ export default defineConfig({
           "instagram-logo",
           "globe-fill",
           "printer-fill",
+          "arrow-down",
+          "arrow-up-right",
+          "camera",
+          "device-mobile-camera",
+          "file-text",
+          "fork-knife",
+          "heart-fill",
+          "terminal-window",
         ],
         ion: [
           "logo-xing",
@@ -25,10 +33,21 @@ export default defineConfig({
           "heart",
           "language",
         ],
-        "simple-icons": ["jsr", "bluesky"],
+        "simple-icons": ["jsr", "bluesky", "kofi", "railway"],
       },
     }),
   ],
+  env: {
+    schema: {
+      // Build-time opt-in for the "Facetten" homepage on /, /de/ and /en/.
+      // Unset or "false" keeps the current homepage. Accepts only "true"/"false".
+      FACETS_HOMEPAGE: envField.boolean({
+        context: "server",
+        access: "public",
+        default: false,
+      }),
+    },
+  },
   output: "static",
   // vite config needed for astro-font
   vite: {
