@@ -112,7 +112,7 @@ export const supportLinks = [
 
 export interface FacetsCopy {
   navAriaLabel: string;
-  facetsNavAriaLabel: string;
+  sectionsNavLabel: string;
   languageSwitchLabel: string;
   languageSwitchAriaLabel: string;
   cvLabel: string;
@@ -140,7 +140,7 @@ export interface FacetsCopy {
 
 const copyDe: FacetsCopy = {
   navAriaLabel: "Hauptnavigation",
-  facetsNavAriaLabel: "Facetten",
+  sectionsNavLabel: "Abschnitte",
   languageSwitchLabel: "EN",
   languageSwitchAriaLabel: "Zur englischen Version wechseln",
   cvLabel: "Lebenslauf",
@@ -153,7 +153,7 @@ const copyDe: FacetsCopy = {
     dev: "Dev",
     codemonument: "CodeMonument",
     freelancing: "Freelance",
-    business: "Business",
+    business: "XING & LinkedIn",
     private: "Privat",
   },
   tiles: {
@@ -163,7 +163,7 @@ const copyDe: FacetsCopy = {
       meta: "github · jsr · npm · blog",
     },
     freelancing: { title: "Beratung", meta: "consulting.jesuiter.com" },
-    business: { title: "LinkedIn & XING", meta: "" },
+    business: { title: "Netzwerke", meta: "" },
     private: { title: "Fotos & Food", meta: "3× Instagram" },
   },
   devKicker: "Fullstack & Web",
@@ -183,7 +183,7 @@ const copyDe: FacetsCopy = {
 
 const copyEn: FacetsCopy = {
   navAriaLabel: "Main navigation",
-  facetsNavAriaLabel: "Facets",
+  sectionsNavLabel: "Sections",
   languageSwitchLabel: "DE",
   languageSwitchAriaLabel: "Switch to the German version",
   cvLabel: "CV",
@@ -196,7 +196,7 @@ const copyEn: FacetsCopy = {
     dev: "Dev",
     codemonument: "CodeMonument",
     freelancing: "Freelance",
-    business: "Business",
+    business: "XING & LinkedIn",
     private: "Private",
   },
   tiles: {
@@ -206,7 +206,7 @@ const copyEn: FacetsCopy = {
       meta: "github · jsr · npm · blog",
     },
     freelancing: { title: "Consulting", meta: "consulting.jesuiter.com" },
-    business: { title: "LinkedIn & XING", meta: "" },
+    business: { title: "Networks", meta: "" },
     private: { title: "Photos & food", meta: "3× Instagram" },
   },
   devKicker: "Full-stack & web",

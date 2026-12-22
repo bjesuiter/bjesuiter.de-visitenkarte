@@ -241,6 +241,23 @@ test.describe("fragment anchors", () => {
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+    await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "none");
+
+    const wheelRunsNatively = await page
+      .locator(".facets")
+      .evaluate((el) =>
+        el.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: 240, cancelable: true }),
+        ),
+      );
+    expect(wheelRunsNatively).toBe(true);
+
+    await page.locator('.bento a[href="#dev"]').click();
+    await expect(page).toHaveURL(/#dev$/);
+    await expect(page.locator("#dev-title")).toBeInViewport();
+    await expect(page.locator("html")).not.toHaveClass(
+      /facets-scroll-in-progress/,
+    );
   });
 
   for (const id of ["cv", "support"]) {
@@ -251,6 +268,76 @@ test.describe("fragment anchors", () => {
       await expect(page.locator(`#${id} h3`)).toBeInViewport();
     });
   }
+
+  test("the side menu reaches every section from the bottom of the homepage", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/de/#cv-support");
+    const menu = page.locator(".section-menu");
+    const summary = menu.locator("summary");
+    const compact = await summary.isVisible();
+    if (compact) await summary.click();
+
+    for (const id of [...facetIds, "cv-support"]) {
+      await expect(menu.locator(`a[href="#${id}"]`)).toBeVisible();
+    }
+
+    await menu.locator('a[href="#codemonument"]').click();
+    await expect(page).toHaveURL(/#codemonument$/);
+    await expect(page.locator("#codemonument-title")).toBeInViewport();
+    if (compact) await expect(menu).not.toHaveAttribute("open");
+  });
+
+  test("the side indicator follows scrolling between section anchors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, "/de/#dev");
+    const menu = page.locator(".section-menu");
+    if (await menu.locator("summary").isVisible()) {
+      await menu.locator("summary").click();
+    }
+
+    await expect(menu.locator('a[href="#dev"]')).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    const readIndicator = () =>
+      menu.locator("nav").evaluate((nav) => {
+        const links = Array.from(nav.querySelectorAll("a"));
+        const center = (link: HTMLAnchorElement) =>
+          link.offsetTop + link.offsetHeight / 2;
+        return {
+          marker: parseFloat(nav.style.getPropertyValue("--indicator-top")),
+          first: center(links[0]),
+          second: center(links[1]),
+        };
+      });
+    const first = await readIndicator();
+    expect(Math.abs(first.marker - first.first)).toBeLessThan(1);
+
+    // Sample a point between two snap positions during a scroll.
+    await page.addStyleTag({
+      content: ":root { scroll-snap-type: none !important; }",
+    });
+    await page.evaluate(() => {
+      const dev = document.getElementById("dev")!.getBoundingClientRect().top;
+      const cm = document
+        .getElementById("codemonument")!
+        .getBoundingClientRect().top;
+      const padding = parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      );
+      window.scrollBy({ top: (dev + cm) / 2 - padding, behavior: "instant" });
+    });
+    await expect
+      .poll(async () => {
+        const { marker, first, second } = await readIndicator();
+        return Math.abs(marker - (first + second) / 2);
+      })
+      .toBeLessThan(1);
+  });
 });
 
 test("scrolling near each facet snaps its top below the navigation", async ({
