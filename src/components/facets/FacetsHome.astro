@@ -92,12 +92,6 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         />
         <span class="home-label">bjesuiter.de</span>
       </a>
-      {facetOrder.map((id) => (
-        <a class="opt" href={`#${id}`} data-facet={id}>
-          <i aria-hidden="true" />
-          {copy.facetLabels[id]}
-        </a>
-      ))}
       <a href={cvHref}>{copy.cvLabel}</a>
       <a href={supportHref}>{copy.supportLabel}</a>
       <a
@@ -110,6 +104,20 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       </a>
     </nav>
   </header>
+
+  <details class="section-menu">
+    <summary>{copy.sectionsNavLabel}</summary>
+    <nav aria-label={copy.sectionsNavLabel}>
+      {facetOrder.map((id) => (
+        <a href={`#${id}`} data-facet={id}>
+          <span>{copy.facetLabels[id]}</span>
+        </a>
+      ))}
+      <a href="#cv-support">
+        <span>{copy.endTitle}</span>
+      </a>
+    </nav>
+  </details>
 
   <main>
     <section class="hero" aria-labelledby="facets-title">
@@ -201,7 +209,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
           <a class="tile t-biz" href="#business">
             <span class="lab">
               <span>
-                {facetNumber("business")} · {copy.facetLabels.business}
+                {facetNumber("business")} · {copy.tiles.business.title}
               </span>
               <span class="go">
                 <Icon name="ph:arrow-down" />
@@ -213,7 +221,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
                   <Icon name={link.icon} />
                 ))}
               </span>
-              <span class="tile-title">{copy.tiles.business.title}</span>
+              <span class="tile-title">{copy.facetLabels.business}</span>
             </span>
           </a>
 
@@ -438,9 +446,9 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       <div class="card">
         <span class="eyebrow">
           <i>{facetNumber("business")}</i>
-          {copy.facetLabels.business}
+          {copy.tiles.business.title}
         </span>
-        <h2 id="business-title">Business</h2>
+        <h2 id="business-title">{copy.facetLabels.business}</h2>
         <ul class="cards3">
           {linksOf("business").map((link) => {
             const { service, handle } = splitLabel(link);
@@ -560,6 +568,33 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   const facets = document.querySelector(".facets");
   const stages = Array.from(facets?.querySelectorAll(".deck, .s-end") ?? []);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const sectionMenu =
+    facets?.querySelector<HTMLDetailsElement>(".section-menu");
+  const sectionNav = sectionMenu?.querySelector("nav");
+  const wideScreen = matchMedia("(min-width: 1280px)");
+  if (sectionMenu) {
+    const syncMenu = () => {
+      sectionMenu.open = wideScreen.matches;
+    };
+    syncMenu();
+    wideScreen.addEventListener("change", syncMenu);
+
+    sectionMenu.addEventListener("click", (event) => {
+      if (
+        !wideScreen.matches &&
+        event.target instanceof Element &&
+        event.target.closest("a")
+      ) {
+        sectionMenu.open = false;
+      }
+    });
+    sectionMenu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && sectionMenu.open && !wideScreen.matches) {
+        sectionMenu.open = false;
+        sectionMenu.querySelector("summary")?.focus();
+      }
+    });
+  }
   let frame = 0;
   let wheelTime = -Infinity;
   let wheelDistance = 0;
@@ -583,26 +618,84 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     return parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
   }
 
+  if (sectionMenu && sectionNav) {
+    const nav = sectionNav;
+    const links = Array.from(nav.querySelectorAll("a"));
+    let activeLink: HTMLAnchorElement | undefined;
+    let pending = false;
+
+    const updateIndicator = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        if (!sectionMenu.open) return;
+
+        const padding = scrollPadding();
+        const offsets = stages.map(
+          (stage) => stage.getBoundingClientRect().top - padding,
+        );
+        const previous = Math.max(
+          0,
+          offsets.findLastIndex((offset) => offset <= 1),
+        );
+        const next = Math.min(previous + 1, links.length - 1);
+        const span = offsets[next] - offsets[previous];
+        const progress =
+          span > 0 ? Math.max(0, Math.min(1, -offsets[previous] / span)) : 0;
+        const current = links[progress < 0.5 ? previous : next];
+        if (current !== activeLink) {
+          activeLink?.removeAttribute("aria-current");
+          current.setAttribute("aria-current", "location");
+          activeLink = current;
+        }
+
+        const center = (link: HTMLAnchorElement) =>
+          link.offsetTop + link.offsetHeight / 2;
+        const top = reducedMotion.matches
+          ? center(current)
+          : center(links[previous]) +
+            (center(links[next]) - center(links[previous])) * progress;
+        nav.style.setProperty("--indicator-top", `${top}px`);
+      });
+    };
+
+    window.addEventListener("scroll", updateIndicator, { passive: true });
+    window.addEventListener("resize", updateIndicator);
+    sectionMenu.addEventListener("toggle", updateIndicator);
+    reducedMotion.addEventListener("change", updateIndicator);
+    updateIndicator();
+  }
+
   function animateScroll(
     distance: number,
     duration: number,
-    finish?: () => void,
+    { coast = false, finish }: { coast?: boolean; finish?: () => void } = {},
   ) {
     cancelAnimationFrame(frame);
     const origin = window.scrollY;
     const maxScroll = root.scrollHeight - root.clientHeight;
     const destination = Math.max(0, Math.min(origin + distance, maxScroll));
+    const travel = destination - origin;
+    const overshoot = Math.sign(travel) * Math.min(12, Math.abs(travel) * 0.12);
+    const coastEnd = Math.max(0, Math.min(destination + overshoot, maxScroll));
     const start = performance.now();
     root.classList.add("facets-scroll-in-progress");
 
     const advance = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
-      // Smoothstep starts and ends with zero velocity.
-      const eased = progress * progress * (3 - 2 * progress);
-      window.scrollTo({
-        top: origin + (destination - origin) * eased,
-        behavior: "instant",
-      });
+      let top = origin + travel * progress * progress * (3 - 2 * progress);
+      if (coast) {
+        const coastProgress = Math.min(progress / 0.78, 1);
+        const settleProgress = Math.max(0, (progress - 0.78) / 0.22);
+        top =
+          origin +
+          (coastEnd - origin) * (1 - (1 - coastProgress) ** 3) +
+          (destination - coastEnd) *
+            settleProgress ** 2 *
+            (3 - 2 * settleProgress);
+      }
+      window.scrollTo({ top, behavior: "instant" });
       if (progress < 1) {
         frame = requestAnimationFrame(advance);
         return;
@@ -640,8 +733,10 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
 
     event.preventDefault();
     const duration = Math.min(1150, 480 + Math.abs(distance) * 0.12);
-    animateScroll(distance, duration, () => {
-      window.location.hash = hash;
+    animateScroll(distance, duration, {
+      finish: () => {
+        window.location.hash = hash;
+      },
     });
   });
 
@@ -654,6 +749,8 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         !event.cancelable ||
         event.ctrlKey ||
         event.shiftKey ||
+        (event.target instanceof Element &&
+          event.target.closest(".section-menu")) ||
         Math.abs(event.deltaX) >= Math.abs(event.deltaY)
       )
         return;
@@ -699,13 +796,15 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       if (fastBurst && next !== undefined && Math.abs(next) > 2) {
         flicked = true;
         wheelTarget = undefined;
-        animateScroll(next, Math.min(900, 380 + Math.abs(next) * 0.1));
+        animateScroll(next, Math.min(900, 380 + Math.abs(next) * 0.1), {
+          coast: true,
+        });
         return;
       }
 
       const step = direction * Math.min(180, Math.max(Math.abs(delta), 24));
       wheelTarget = (wheelTarget ?? window.scrollY) + step;
-      animateScroll(wheelTarget - window.scrollY, 230);
+      animateScroll(wheelTarget - window.scrollY, 300, { coast: true });
     },
     { passive: false },
   );
@@ -717,12 +816,13 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     /* Keeps focused links and anchor targets clear of the sticky nav pill. */
     --facets-scroll-padding: 76px;
     scroll-padding-top: var(--facets-scroll-padding);
-    scroll-snap-type: block proximity;
     scroll-behavior: auto;
   }
 
-  :global(:root.facets-scroll-in-progress:has(.facets)) {
-    scroll-snap-type: none;
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:has(.facets):not(.facets-scroll-in-progress)) {
+      scroll-snap-type: block proximity;
+    }
   }
 
   .facets {
@@ -827,32 +927,6 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     display: none;
   }
 
-  .pill .opt {
-    display: none;
-  }
-
-  .pill .opt i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-  }
-
-  .pill .opt[data-facet="dev"] i {
-    background: var(--c-dev);
-  }
-  .pill .opt[data-facet="codemonument"] i {
-    background: var(--c-cm);
-  }
-  .pill .opt[data-facet="freelancing"] i {
-    background: var(--c-fl);
-  }
-  .pill .opt[data-facet="business"] i {
-    background: var(--c-biz);
-  }
-  .pill .opt[data-facet="private"] i {
-    background: var(--c-pv);
-  }
-
   .pill .lang {
     font-family: "Geist Mono", monospace;
     font-size: 12px;
@@ -864,9 +938,161 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     }
   }
 
-  @media (min-width: 900px) {
-    .pill .opt {
-      display: flex;
+  .section-menu {
+    position: fixed;
+    z-index: 31;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    color: var(--fg);
+    font-size: 13px;
+  }
+
+  .section-menu summary {
+    background: #fff;
+    border: 1px solid #dfe1e6;
+    box-shadow: 0 8px 26px -16px #0c0d10;
+    width: max-content;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 11px 14px;
+    border-radius: 22px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+
+  .section-menu nav {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    max-height: calc(100dvh - 78px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    width: max-content;
+    padding: 8px 10px 8px 14px;
+    border-radius: 22px;
+    background: rgb(246 248 251 / 76%);
+    backdrop-filter: blur(20px) saturate(115%);
+    box-shadow:
+      inset 0 0 0 1px #ffffff80,
+      0 6px 24px #10182812;
+  }
+
+  .section-menu nav::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: var(--indicator-top, -20px);
+    right: 13px;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #343943;
+    box-shadow: 0 0 0 1px #ffffffab;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .section-menu a {
+    --section-color: #ef5264;
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 32px;
+    min-height: 46px;
+    border-radius: 16px;
+  }
+
+  .section-menu a::before {
+    content: "";
+    position: absolute;
+    inset: 0 10.5px 0 auto;
+    width: 1px;
+    background: #525c6c55;
+  }
+
+  .section-menu a:first-child::before {
+    top: 50%;
+  }
+
+  .section-menu a:last-child::before {
+    bottom: 50%;
+  }
+
+  .section-menu a::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #606976;
+  }
+
+  .section-menu a span {
+    position: relative;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    color: #242b35;
+    font-weight: 550;
+  }
+
+  .section-menu a[aria-current] span::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    background: inherit;
+    border-top: 1px solid var(--section-color);
+    border-right: 1px solid var(--section-color);
+    transform: rotate(45deg);
+  }
+
+  .section-menu a:not([aria-current]):hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .section-menu a[aria-current] span {
+    color: var(--fg);
+    background: white;
+    border-color: var(--section-color);
+    box-shadow: inset 0 0 0 0.5px var(--section-color);
+  }
+
+  .section-menu [data-facet="dev"] {
+    --section-color: var(--c-dev);
+  }
+  .section-menu [data-facet="codemonument"] {
+    --section-color: var(--c-cm);
+  }
+  .section-menu [data-facet="freelancing"] {
+    --section-color: var(--c-fl);
+  }
+  .section-menu [data-facet="business"] {
+    --section-color: var(--c-biz);
+  }
+  .section-menu [data-facet="private"] {
+    --section-color: var(--c-pv);
+  }
+
+  @media (min-width: 1280px) {
+    .section-menu {
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+
+    .section-menu[open] summary {
+      display: none;
+    }
+
+    .section-menu nav {
+      position: relative;
+      bottom: auto;
     }
   }
 
