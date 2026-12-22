@@ -108,6 +108,9 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   <details class="section-menu">
     <summary>{copy.sectionsNavLabel}</summary>
     <nav aria-label={copy.sectionsNavLabel}>
+      <a href="#home">
+        <span>Home</span>
+      </a>
       {facetOrder.map((id) => (
         <a href={`#${id}`} data-facet={id}>
           <span>{copy.facetLabels[id]}</span>
@@ -120,7 +123,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   </details>
 
   <main>
-    <section class="hero" aria-labelledby="facets-title">
+    <section class="hero" id="home" aria-labelledby="facets-title">
       <div class="wrap">
         <div class="ring">
           <Image
@@ -566,7 +569,9 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
 <script>
   const root = document.documentElement;
   const facets = document.querySelector(".facets");
-  const stages = Array.from(facets?.querySelectorAll(".deck, .s-end") ?? []);
+  const stages = Array.from(
+    facets?.querySelectorAll(".hero, .deck, .s-end") ?? [],
+  );
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const sectionMenu =
     facets?.querySelector<HTMLDetailsElement>(".section-menu");
@@ -618,6 +623,15 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     return parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
   }
 
+  function sectionOffsets() {
+    const padding = scrollPadding();
+    return stages.map((stage) =>
+      stage.id === "home"
+        ? -window.scrollY
+        : stage.getBoundingClientRect().top - padding,
+    );
+  }
+
   if (sectionMenu && sectionNav) {
     const nav = sectionNav;
     const links = Array.from(nav.querySelectorAll("a"));
@@ -631,10 +645,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         pending = false;
         if (!sectionMenu.open) return;
 
-        const padding = scrollPadding();
-        const offsets = stages.map(
-          (stage) => stage.getBoundingClientRect().top - padding,
-        );
+        const offsets = sectionOffsets();
         const previous = Math.max(
           0,
           offsets.findLastIndex((offset) => offset <= 1),
@@ -785,10 +796,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       event.preventDefault();
       wheelDistance += Math.abs(delta);
       wheelSteps++;
-      const padding = scrollPadding();
-      const offsets = stages.map(
-        (stage) => stage.getBoundingClientRect().top - padding,
-      );
+      const offsets = sectionOffsets();
       const current = offsets.findLastIndex((offset) => offset <= 2);
       const next = offsets[current + direction];
       const fastBurst =
@@ -1061,6 +1069,10 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     background: white;
     border-color: var(--section-color);
     box-shadow: inset 0 0 0 0.5px var(--section-color);
+  }
+
+  .section-menu [href="#home"] {
+    --section-color: #444c58;
   }
 
   .section-menu [data-facet="dev"] {
@@ -1366,6 +1378,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     text-align: center;
   }
 
+  .hero,
   .deck,
   .s-end {
     scroll-snap-align: start;
