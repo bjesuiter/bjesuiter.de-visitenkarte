@@ -41,8 +41,9 @@ FACETS_HOMEPAGE=true bun run build   # or: FACETS_HOMEPAGE=true bun run dev
   (pinned repos, blog posts) from `src/data/facets.ts`.
 - Motion: facet stages stack via CSS scroll-driven animations (view
   timelines). Reduced motion and browsers without `animation-timeline` get a
-  static overlap. Fragment anchors: `#dev`, `#codemonument`, `#freelancing`,
-  `#business`, `#private`.
+  static overlap. The timeline links to `#home`, `#dev`, `#business`, `#social`
+  and `#cv-support`. Direct links to `#codemonument`, `#freelancing`, `#private`,
+  `#cv` and `#support` also work.
 
 ## Visual regression testing
 
