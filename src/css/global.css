@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Mockups in meta/concepts must not add classes to the site CSS. */
+@source not "../../meta/concepts";
+
 @plugin "tailwindcss-motion";
 
 @layer base {
