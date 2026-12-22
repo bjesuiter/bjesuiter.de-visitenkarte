@@ -9,6 +9,10 @@ import { Icon } from "astro-icon/components";
 import portrait from "../../assets/2023-03-17_square_near_profilepic.jpeg";
 import blogDenoDeploy from "../../assets/facets/blog-deno-deploy-header.jpg";
 import blogOpenClaw from "../../assets/facets/blog-openclaw-header.jpg";
+import businessPortrait from "../../assets/facets/business-portrait.jpg";
+import instagramPhotography from "../../assets/facets/ig-bjesuiterphotography.jpg";
+import instagramFood from "../../assets/facets/ig-foodyprn.de.jpg";
+import instagramPersonal from "../../assets/facets/ig-bjesuiter.jpg";
 import cmBanner from "../../assets/facets/codemonument-banner.jpeg";
 import cmCrystal from "../../assets/facets/codemonument-crystal.jpg";
 import consultingPreview from "../../assets/facets/consulting-preview.jpg";
@@ -22,6 +26,7 @@ import {
   type FacetId,
 } from "../../data/facets";
 import {
+  codeMonumentVideoLinks,
   getLocalizedProfileContent,
   type ProfileLink,
   type SupportedLocale,
@@ -46,9 +51,10 @@ const {
 } = Astro.props;
 
 const copy = facetsCopy[locale];
+const newTab = { target: "_blank", rel: "noopener" };
 const { identity, profileSections } = getLocalizedProfileContent(locale);
 
-const linksOf = (id: FacetId) =>
+const linksOf = (id: string) =>
   profileSections.find((section) => section.id === id)?.links ?? [];
 
 // profiles.ts labels read "service: handle".
@@ -75,14 +81,34 @@ const languageColors: Record<string, string> = {
 
 const postImages = [blogOpenClaw, blogDenoDeploy];
 const freelancingLink = linksOf("freelancing")[0];
-const privateFrameClasses = ["f1", "f2", "f3"];
-const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
+const personalBluesky = linksOf("dev").find(
+  (link) => link.icon === "simple-icons:bluesky",
+);
+const overview = {
+  dev: [
+    ["bxl:github", "bjesuiter"],
+    ["ph:terminal-window", "CodeMonument"],
+  ],
+  business: [
+    ["ph:globe-fill", "Freelancing"],
+    ["ph:linkedin-logo-fill", copy.professionalContacts],
+  ],
+  social: [
+    ["simple-icons:bluesky", "Bluesky"],
+    ["ph:instagram-logo", "Instagram"],
+  ],
+} as const;
+const instagramPhotos = new Map([
+  ["bjesuiterphotography", instagramPhotography],
+  ["foodyprn.de", instagramFood],
+  ["bjesuiter", instagramPersonal],
+]);
 ---
 
 <div class="facets">
   <header class="mast">
     <nav class="pill" aria-label={copy.navAriaLabel}>
-      <a class="home" href={homeHref} aria-current="page">
+      <a class="home" href={homeHref} {...newTab} aria-current="page">
         <Image
           src={portrait}
           alt=""
@@ -92,11 +118,16 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         />
         <span class="home-label">bjesuiter.de</span>
       </a>
-      <a href={cvHref}>{copy.cvLabel}</a>
-      <a href={supportHref}>{copy.supportLabel}</a>
+      <a href={cvHref} {...newTab}>
+        {copy.cvLabel}
+      </a>
+      <a href={supportHref} {...newTab}>
+        {copy.supportLabel}
+      </a>
       <a
         class="lang"
         href={languageSwitchHref}
+        {...newTab}
         aria-label={copy.languageSwitchAriaLabel}
         lang={locale === "de" ? "en" : "de"}
       >
@@ -105,9 +136,14 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     </nav>
   </header>
 
-  <details class="section-menu">
-    <summary>{copy.sectionsNavLabel}</summary>
-    <nav aria-label={copy.sectionsNavLabel}>
+  <div class="section-menu">
+    <button
+      type="button"
+      aria-label={copy.sectionsNavLabel}
+      aria-controls="section-links"
+      aria-expanded="false"
+    ></button>
+    <nav id="section-links" aria-label={copy.sectionsNavLabel} inert>
       <a href="#home">
         <span>Home</span>
       </a>
@@ -120,7 +156,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         <span>{copy.endTitle}</span>
       </a>
     </nav>
-  </details>
+  </div>
 
   <main>
     <section class="hero" id="home" aria-labelledby="facets-title">
@@ -146,381 +182,321 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
         </p>
 
         <nav class="bento" aria-label={copy.overviewAriaLabel}>
-          <a class="tile t-dev" href="#dev">
-            <span class="lab">
-              <span>
-                {facetNumber("dev")} · {copy.facetLabels.dev}
-              </span>
-              <span class="go">
+          {facetOrder.map((id) => (
+            <a class={`tile pair pair-${id}`} href={`#${id}`}>
+              <span class="lab">
+                <small>{facetNumber(id)}</small>
+                {copy.facetLabels[id]}
                 <Icon name="ph:arrow-down" />
               </span>
-            </span>
-            <span class="mini-term" aria-hidden="true">
-              {pinnedRepos.slice(0, 3).map((repo) => (
-                <span>
-                  <b>›</b> {repo.name}
+              {overview[id].map(([icon, label], index) => (
+                <span class="side">
+                  {id === "dev" && index === 1 && (
+                    <Image
+                      src={cmBanner}
+                      alt=""
+                      widths={[400, 800]}
+                      sizes="(min-width: 900px) 400px, 50vw"
+                    />
+                  )}
+                  <Icon name={icon} />
+                  {label}
                 </span>
               ))}
-            </span>
-            <span>
-              <span class="tile-title">{copy.tiles.dev.title}</span>
-              <span class="tile-meta">{copy.tiles.dev.meta}</span>
-            </span>
-          </a>
-
-          <a class="tile t-cm" href="#codemonument">
-            <Image
-              src={cmBanner}
-              alt=""
-              widths={[700, 1400]}
-              sizes="(min-width: 900px) 600px, 100vw"
-              class="tile-bg"
-            />
-            <span class="lab">
-              <span>
-                {facetNumber("codemonument")} · {copy.facetLabels.codemonument}
-              </span>
-              <span class="go">
-                <Icon name="ph:arrow-down" />
-              </span>
-            </span>
-            <span class="cm-text">
-              <span class="tile-title">{copy.tiles.codemonument.title}</span>
-              <span class="tile-meta">{copy.tiles.codemonument.meta}</span>
-            </span>
-          </a>
-
-          <a class="tile t-fl" href="#freelancing">
-            <Image
-              src={consultingPreview}
-              alt=""
-              widths={[400, 800]}
-              sizes="(min-width: 900px) 300px, 50vw"
-              class="tile-shot"
-            />
-            <span class="lab">
-              <span>
-                {facetNumber("freelancing")} · {copy.facetLabels.freelancing}
-              </span>
-              <span class="go">
-                <Icon name="ph:arrow-down" />
-              </span>
-            </span>
-            <span class="tile-title">{copy.tiles.freelancing.title}</span>
-          </a>
-
-          <a class="tile t-biz" href="#business">
-            <span class="lab">
-              <span>
-                {facetNumber("business")} · {copy.tiles.business.title}
-              </span>
-              <span class="go">
-                <Icon name="ph:arrow-down" />
-              </span>
-            </span>
-            <span>
-              <span class="logos" aria-hidden="true">
-                {linksOf("business").map((link) => (
-                  <Icon name={link.icon} />
-                ))}
-              </span>
-              <span class="tile-title">{copy.facetLabels.business}</span>
-            </span>
-          </a>
-
-          <a class="tile t-pv" href="#private">
-            <span class="ph-mini" aria-hidden="true">
-              <Icon name="ph:device-mobile-camera" />
-            </span>
-            <span class="lab">
-              <span>
-                {facetNumber("private")} · {copy.facetLabels.private}
-              </span>
-            </span>
-            <span class="pv-text">
-              <span class="tile-title">{copy.tiles.private.title}</span>
-              <span class="tile-meta">{copy.tiles.private.meta}</span>
-            </span>
-          </a>
-
+            </a>
+          ))}
           <a class="tile t-cv" href="#cv">
-            <span class="lab">
-              <span>CV</span>
-              <Icon name="ph:file-text" />
-            </span>
+            <Icon name="ph:file-text" />
             <span class="tile-title">{copy.cvLabel}</span>
           </a>
 
           <a class="tile t-sup" href="#support">
-            <span class="lab">
-              <span>Support</span>
-              <Icon name="ph:heart-fill" />
-            </span>
+            <Icon name="ph:heart-fill" />
             <span class="tile-title">{copy.supportLabel}</span>
           </a>
         </nav>
       </div>
     </section>
 
-    <!-- 01 · Dev -->
-    <section class="stage deck s-dev" id="dev" aria-labelledby="dev-title">
-      <div class="card">
-        <div class="dots px-slow" aria-hidden="true"></div>
-        <span class="eyebrow">
-          <i>{facetNumber("dev")}</i>
-          {copy.facetLabels.dev}
-        </span>
-        <h2 id="dev-title">bjesuiter</h2>
-        <p class="kicker">{copy.devKicker}</p>
+    <section class="stage deck" id="dev" aria-label={copy.facetLabels.dev}>
+      <div class="card split">
+        <div class="panel s-dev">
+          <div class="dots px-slow" aria-hidden="true"></div>
+          <span class="eyebrow">
+            <i>{facetNumber("dev")}</i>
+            {copy.facetLabels.dev}
+          </span>
+          <h2 id="dev-title">bjesuiter</h2>
+          <p class="kicker">{copy.devKicker}</p>
 
-        <div class="term px-fast">
-          <div class="term-bar" aria-hidden="true">
-            <i></i>
-            <i></i>
-            <i></i>
-            <span>github.com/bjesuiter</span>
+          <div class="term px-fast">
+            <div class="term-bar" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <span>github.com/bjesuiter</span>
+            </div>
+            <p class="term-cmd">
+              <span aria-hidden="true">$ ls pinned/</span>
+              <span class="term-caption">{copy.pinnedCaption}</span>
+            </p>
+            <ul>
+              {pinnedRepos.map((repo) => (
+                <li>
+                  <a href={repo.href} {...newTab}>
+                    <b>{repo.name}</b>
+                    <span class="lang-tag">
+                      <i
+                        style={`background:${languageColors[repo.language]}`}
+                      />
+                      {repo.language}
+                    </span>
+                    {repo.description && (
+                      <span class="desc">{repo.description}</span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p class="term-cmd">
-            <span aria-hidden="true">$ ls pinned/</span>
-            <span class="term-caption">{copy.pinnedCaption}</span>
+
+          <ul class="apps">
+            {linksOf("dev")
+              .filter(
+                (link) =>
+                  link !== personalBluesky && link.icon !== "ph:x-logo-fill",
+              )
+              .map((link) => {
+                const { service, handle } = splitLabel(link);
+                return (
+                  <li>
+                    <a class="app" href={link.href} {...newTab}>
+                      <span class="sq">
+                        <Icon name={link.icon} />
+                      </span>
+                      <span>
+                        {service}
+                        <small>{handle}</small>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+        <div class="panel s-cm" id="codemonument">
+          <div class="stars px-slow" aria-hidden="true"></div>
+          <span class="eyebrow">
+            <i>{facetNumber("dev")}</i>
+            {copy.facetLabels.dev}
+          </span>
+          <h2 id="codemonument-title">
+            CodeMonument
+            <small lang={locale}>{copy.codingIdentity}</small>
+          </h2>
+          <div class="monument px-rise">
+            <Image
+              src={cmCrystal}
+              alt={copy.crystalAlt}
+              widths={[360, 600]}
+              sizes="(min-width: 440px) 240px, 55vw"
+            />
+          </div>
+
+          <ul class="apps">
+            {[...linksOf("codemonument"), ...codeMonumentVideoLinks].map(
+              (link) => {
+                const { service, handle } = splitLabel(link);
+                return (
+                  <li>
+                    <a class="app" href={link.href} {...newTab}>
+                      <span class="sq">
+                        <Icon name={link.icon} />
+                      </span>
+                      <span>
+                        {service}
+                        <small>{handle}</small>
+                      </span>
+                    </a>
+                  </li>
+                );
+              },
+            )}
+          </ul>
+
+          <p class="blog-label" lang={locale}>
+            {copy.latestPostsLabel} · blog.codemonument.com
           </p>
-          <ul>
-            {pinnedRepos.map((repo) => (
+          <ul class="blog" lang="en">
+            {latestPosts.map((post, index) => (
               <li>
-                <a href={repo.href}>
-                  <b>{repo.name}</b>
-                  <span class="lang-tag">
-                    <i style={`background:${languageColors[repo.language]}`} />
-                    {repo.language}
+                <a href={post.href} {...newTab}>
+                  <Image
+                    src={postImages[index]}
+                    alt=""
+                    widths={[440, 880]}
+                    sizes="(min-width: 720px) 440px, 100vw"
+                  />
+                  <span class="post-text">
+                    <time datetime={post.date}>{formatDate(post.date)}</time>
+                    <span class="post-title">{post.title}</span>
                   </span>
-                  {repo.description && (
-                    <span class="desc">{repo.description}</span>
-                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul class="older" lang="en">
+            {olderPosts.map((post) => (
+              <li>
+                <a href={post.href} {...newTab}>
+                  {post.title}
                 </a>
               </li>
             ))}
           </ul>
         </div>
-
-        <ul class="apps">
-          {linksOf("dev").map((link) => {
-            const { service, handle } = splitLabel(link);
-            return (
-              <li>
-                <a class="app" href={link.href}>
-                  <span class="sq">
-                    <Icon name={link.icon} />
-                  </span>
-                  <span>
-                    {service}
-                    <small>{handle}</small>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
       </div>
     </section>
-
-    <!-- 02 · CodeMonument -->
     <section
-      class="stage deck s-cm"
-      id="codemonument"
-      aria-labelledby="codemonument-title"
-      lang="en"
-    >
-      <div class="card">
-        <div class="stars px-slow" aria-hidden="true"></div>
-        <span class="eyebrow" lang={locale}>
-          <i>{facetNumber("codemonument")}</i>
-          {copy.facetLabels.codemonument}
-        </span>
-        <h2 id="codemonument-title">
-          CodeMonument<small lang={locale}>{copy.codemonumentKicker}</small>
-        </h2>
-        <div class="monument px-rise">
-          <Image
-            src={cmCrystal}
-            alt={copy.crystalAlt}
-            widths={[360, 600]}
-            sizes="(min-width: 520px) 360px, 70vw"
-          />
-        </div>
-
-        <ul class="apps">
-          {linksOf("codemonument").map((link) => {
-            const { service, handle } = splitLabel(link);
-            return (
-              <li>
-                <a class="app" href={link.href}>
-                  <span class="sq">
-                    <Icon name={link.icon} />
-                  </span>
-                  <span>
-                    {service}
-                    <small>{handle}</small>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        <p class="blog-label" lang={locale}>
-          {copy.latestPostsLabel} · blog.codemonument.com
-        </p>
-        <ul class="blog">
-          {latestPosts.map((post, index) => (
-            <li>
-              <a href={post.href}>
-                <Image
-                  src={postImages[index]}
-                  alt=""
-                  widths={[440, 880]}
-                  sizes="(min-width: 720px) 440px, 100vw"
-                />
-                <span class="post-text">
-                  <time datetime={post.date}>{formatDate(post.date)}</time>
-                  <span class="post-title">{post.title}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <ul class="older">
-          {olderPosts.map((post) => (
-            <li>
-              <a href={post.href}>{post.title}</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <!-- 03 · Freelancing -->
-    <section
-      class="stage deck s-fl"
-      id="freelancing"
-      aria-labelledby="freelancing-title"
-    >
-      <div class="card">
-        <span class="eyebrow">
-          <i>{facetNumber("freelancing")}</i>
-          {copy.facetLabels.freelancing}
-        </span>
-        <h2 id="freelancing-title">Freelancing</h2>
-        {freelancingLink && (
-          <>
-            <div class="ctas">
-              <a class="btn solid" href={freelancingLink.href}>
-                <Icon name="ph:globe-fill" />
-                consulting.jesuiter.com
-                <Icon name="ph:arrow-up-right" />
-              </a>
-            </div>
-            <a
-              class="laptop px-fast"
-              href={freelancingLink.href}
-              tabindex="-1"
-              aria-hidden="true"
-            >
-              <span class="scr">
-                <Image
-                  src={consultingPreview}
-                  alt={copy.consultingAlt}
-                  widths={[640, 1280]}
-                  sizes="(min-width: 900px) 820px, 92vw"
-                />
-              </span>
-              <span class="base" />
-            </a>
-          </>
-        )}
-      </div>
-    </section>
-
-    <!-- 04 · Business -->
-    <section
-      class="stage deck s-biz"
+      class="stage deck"
       id="business"
-      aria-labelledby="business-title"
+      aria-label={copy.facetLabels.business}
     >
-      <div class="card">
-        <span class="eyebrow">
-          <i>{facetNumber("business")}</i>
-          {copy.tiles.business.title}
-        </span>
-        <h2 id="business-title">{copy.facetLabels.business}</h2>
-        <ul class="cards3">
-          {linksOf("business").map((link) => {
-            const { service, handle } = splitLabel(link);
-            return (
-              <li>
-                <a class="card3" href={link.href}>
-                  <span class="top">
-                    <span class="nm">
-                      Benjamin
-                      <br />
-                      Jesuiter
-                    </span>
-                    <Icon name={link.icon} class="card3-logo" />
-                  </span>
-                  <span class="url">
-                    <span>
-                      {service} · {handle}
-                    </span>
-                    <Icon name="ph:arrow-up-right" />
-                  </span>
+      <div class="card split">
+        <div class="panel s-fl" id="freelancing">
+          <span class="eyebrow">
+            <i>{facetNumber("business")}</i>
+            {copy.facetLabels.business}
+          </span>
+          <h2 id="business-title">Freelancing</h2>
+          {freelancingLink && (
+            <>
+              <div class="ctas">
+                <a class="btn solid" href={freelancingLink.href} {...newTab}>
+                  <Icon name="ph:globe-fill" />
+                  consulting.jesuiter.com
+                  <Icon name="ph:arrow-up-right" />
                 </a>
-              </li>
-            );
-          })}
-        </ul>
-        <p class="slow">
-          <i aria-hidden="true"></i>
-          {copy.businessNote}
-        </p>
-      </div>
-    </section>
-
-    <!-- 05 · Private -->
-    <section
-      class="stage deck s-pv"
-      id="private"
-      aria-labelledby="private-title"
-    >
-      <div class="card">
-        <span class="eyebrow">
-          <i>{facetNumber("private")}</i>
-          {copy.facetLabels.private}
-        </span>
-        <h2 id="private-title">{copy.facetLabels.private}</h2>
-        <div class="film">
-          <figure class="frame placeholder" data-placeholder="phone-photo">
-            <Icon name="ph:device-mobile-camera" />
-            <figcaption>{copy.phonePlaceholder}</figcaption>
-          </figure>
-          <ul class="frames px-fast">
-            {linksOf("private").map((link, index) => {
-              const { handle } = splitLabel(link);
+              </div>
+              <a
+                class="laptop px-fast"
+                href={freelancingLink.href}
+                {...newTab}
+                tabindex="-1"
+                aria-hidden="true"
+              >
+                <span class="scr">
+                  <Image
+                    src={consultingPreview}
+                    alt={copy.consultingAlt}
+                    widths={[640, 1280]}
+                    sizes="(min-width: 900px) 46vw, 92vw"
+                  />
+                </span>
+                <span class="base" />
+              </a>
+            </>
+          )}
+        </div>
+        <div class="panel s-biz">
+          <span class="eyebrow">
+            <i>{facetNumber("business")}</i>
+            {copy.facetLabels.business}
+          </span>
+          <h2 id="contacts-title">{copy.professionalContacts}</h2>
+          <ul class="cards3">
+            {linksOf("business").map((link) => {
+              const xing = link.icon === "ion:logo-xing";
               return (
                 <li>
                   <a
-                    class:list={["frame", privateFrameClasses[index]]}
+                    class:list={["card3", xing ? "xing" : "linkedin"]}
                     href={link.href}
+                    {...newTab}
                   >
-                    <Icon name={privateFrameIcons[index] ?? link.icon} />
-                    <span class="handle">@{handle}</span>
+                    <span class="profile-cover">
+                      <Image
+                        src={businessPortrait}
+                        alt=""
+                        width={84}
+                        height={84}
+                        densities={[1, 2]}
+                      />
+                      <Icon name={link.icon} class="card3-logo" />
+                    </span>
+                    <span class="profile-info">
+                      <strong>{identity.name}</strong>
+                      <span>
+                        {xing
+                          ? copy.xingRole
+                          : "Agentic Engineer · Senior Software Developer · Consultant"}
+                      </span>
+                    </span>
+                    <span class="url">
+                      {xing ? "XING" : "LinkedIn"}
+                      <Icon name="ph:arrow-up-right" />
+                    </span>
                   </a>
                 </li>
               );
             })}
           </ul>
+          <p class="slow">
+            <i aria-hidden="true"></i>
+            {copy.businessNote}
+          </p>
         </div>
       </div>
     </section>
-
+    <section
+      class="stage deck"
+      id="social"
+      aria-label={copy.facetLabels.social}
+    >
+      <div class="card split">
+        <div class="panel s-sky">
+          <span class="eyebrow">
+            <i>{facetNumber("social")}</i>
+            {copy.facetLabels.social}
+          </span>
+          <h2 id="social-title">Bluesky</h2>
+          {personalBluesky && (
+            <a class="personal-bluesky" href={personalBluesky.href} {...newTab}>
+              <Icon name={personalBluesky.icon} />
+              <strong>@{splitLabel(personalBluesky).handle}</strong>
+              <span>{copy.personalBluesky}</span>
+            </a>
+          )}
+        </div>
+        <div class="panel s-pv" id="private">
+          <span class="eyebrow">
+            <i>{facetNumber("social")}</i>
+            {copy.facetLabels.social}
+          </span>
+          <h2 id="private-title">Instagram</h2>
+          <div class="film px-fast">
+            <ul class="frames">
+              {linksOf("private").map((link) => {
+                const { handle } = splitLabel(link);
+                const photo = instagramPhotos.get(handle);
+                return (
+                  <li>
+                    <a class="frame" href={link.href} {...newTab}>
+                      {photo ? (
+                        <Image src={photo} alt="" width={150} height={150} />
+                      ) : (
+                        <Icon name={link.icon} />
+                      )}
+                      <span class="handle">@{handle}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- CV & Support -->
     <section class="stage s-end" id="cv-support" aria-labelledby="end-title">
       <div class="card">
@@ -530,10 +506,10 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
             <Icon name="ph:file-text" class="duo-icon" />
             <h3>{copy.cvLabel}</h3>
             <div class="row">
-              <a class="btn solid" href={cvHref}>
+              <a class="btn solid" href={cvHref} {...newTab}>
                 {copy.cvOpen}
               </a>
-              <a class="btn" href={cvPrintHref}>
+              <a class="btn" href={cvPrintHref} {...newTab}>
                 <Icon name="ph:printer-fill" />
                 {copy.cvPrint}
               </a>
@@ -544,12 +520,12 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
             <h3>{copy.supportLabel}</h3>
             <div class="row">
               {supportLinks.map((link) => (
-                <a class="btn" href={link.href}>
+                <a class="btn" href={link.href} {...newTab}>
                   <Icon name={link.icon} />
                   {link.label}
                 </a>
               ))}
-              <a class="btn" href={supportHref}>
+              <a class="btn" href={supportHref} {...newTab}>
                 {copy.supportAll}
               </a>
             </div>
@@ -573,31 +549,68 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     facets?.querySelectorAll(".hero, .deck, .s-end") ?? [],
   );
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const sectionMenu =
-    facets?.querySelector<HTMLDetailsElement>(".section-menu");
+  const sectionMenu = facets?.querySelector<HTMLElement>(".section-menu");
   const sectionNav = sectionMenu?.querySelector("nav");
-  const wideScreen = matchMedia("(min-width: 1280px)");
-  if (sectionMenu) {
-    const syncMenu = () => {
-      sectionMenu.open = wideScreen.matches;
-    };
-    syncMenu();
-    wideScreen.addEventListener("change", syncMenu);
+  const toggle = sectionMenu?.querySelector("button");
+  if (sectionMenu && sectionNav && toggle) {
+    const desktop = matchMedia("(min-width: 1280px) and (hover: hover)");
+    let timer: number | undefined;
+    let hovering = false;
 
-    sectionMenu.addEventListener("click", (event) => {
+    const expand = (open: boolean) => {
+      clearTimeout(timer);
+      toggle.setAttribute("aria-expanded", String(open));
+      sectionNav.inert = !open;
+    };
+
+    const closeLater = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!hovering && !sectionNav.matches(":focus-within")) expand(false);
+      }, 850);
+    };
+
+    sectionMenu.addEventListener("pointerenter", (event) => {
+      if (!desktop.matches || event.pointerType !== "mouse") return;
+      hovering = true;
+      expand(true);
+    });
+    sectionMenu.addEventListener("pointerleave", () => {
+      if (!hovering) return;
+      hovering = false;
+      closeLater();
+    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!desktop.matches) return;
+        expand(true);
+        closeLater();
+      },
+      { passive: true },
+    );
+    toggle.addEventListener("click", () => expand(sectionNav.inert));
+    sectionNav.addEventListener("click", (event) => {
       if (
-        !wideScreen.matches &&
         event.target instanceof Element &&
-        event.target.closest("a")
-      ) {
-        sectionMenu.open = false;
-      }
+        event.target.closest("a") &&
+        !desktop.matches
+      )
+        expand(false);
     });
     sectionMenu.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && sectionMenu.open && !wideScreen.matches) {
-        sectionMenu.open = false;
-        sectionMenu.querySelector("summary")?.focus();
+      if (event.key === "Escape") {
+        expand(false);
+        toggle.focus();
       }
+    });
+    sectionMenu.addEventListener("focusout", (event) => {
+      if (!sectionMenu.contains(event.relatedTarget as Node | null))
+        closeLater();
+    });
+    desktop.addEventListener("change", () => {
+      hovering = false;
+      expand(false);
     });
   }
   let frame = 0;
@@ -643,7 +656,6 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       pending = true;
       requestAnimationFrame(() => {
         pending = false;
-        if (!sectionMenu.open) return;
 
         const offsets = sectionOffsets();
         const previous = Math.max(
@@ -673,7 +685,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
 
     window.addEventListener("scroll", updateIndicator, { passive: true });
     window.addEventListener("resize", updateIndicator);
-    sectionMenu.addEventListener("toggle", updateIndicator);
+
     reducedMotion.addEventListener("change", updateIndicator);
     updateIndicator();
   }
@@ -955,23 +967,24 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     font-size: 13px;
   }
 
-  .section-menu summary {
-    background: #fff;
-    border: 1px solid #dfe1e6;
-    box-shadow: 0 8px 26px -16px #0c0d10;
-    width: max-content;
-    min-height: 44px;
-    margin-left: auto;
-    padding: 11px 14px;
+  .section-menu {
+    pointer-events: none;
+  }
+  .section-menu button {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 0 auto;
+    width: 42px;
+    background: transparent;
+    border: 0;
     border-radius: 22px;
     cursor: pointer;
-    font-weight: 650;
+    pointer-events: auto;
   }
-
   .section-menu nav {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 6px);
+    position: relative;
+    pointer-events: auto;
+    clip-path: inset(0 round 22px);
     max-height: calc(100dvh - 78px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1037,6 +1050,10 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     background: #606976;
   }
 
+  .section-menu a[aria-current="location"]::after {
+    background: var(--section-color);
+  }
+
   .section-menu a span {
     position: relative;
     padding: 6px 12px;
@@ -1078,16 +1095,10 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   .section-menu [data-facet="dev"] {
     --section-color: var(--c-dev);
   }
-  .section-menu [data-facet="codemonument"] {
-    --section-color: var(--c-cm);
-  }
-  .section-menu [data-facet="freelancing"] {
-    --section-color: var(--c-fl);
-  }
   .section-menu [data-facet="business"] {
     --section-color: var(--c-biz);
   }
-  .section-menu [data-facet="private"] {
+  .section-menu [data-facet="social"] {
     --section-color: var(--c-pv);
   }
 
@@ -1097,14 +1108,24 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       bottom: auto;
       transform: translateY(-50%);
     }
+  }
 
-    .section-menu[open] summary {
-      display: none;
-    }
-
+  .section-menu nav[inert] {
+    clip-path: inset(0 0 0 calc(100% - 42px) round 22px);
+    pointer-events: none;
+  }
+  .section-menu nav[inert] a span {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
     .section-menu nav {
-      position: relative;
-      bottom: auto;
+      transition: clip-path 300ms cubic-bezier(0.22, 0.75, 0.22, 1);
+    }
+    .section-menu a span {
+      transition:
+        opacity 180ms,
+        transform 280ms ease-out;
     }
   }
 
@@ -1121,10 +1142,8 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     border-radius: 50%;
     padding: 6px;
     background: conic-gradient(
-      var(--c-dev) 0 20%,
-      var(--c-cm) 0 40%,
-      var(--c-fl) 0 60%,
-      var(--c-biz) 0 80%,
+      var(--c-dev) 0 33.333%,
+      var(--c-biz) 0 66.667%,
       var(--c-pv) 0 100%
     );
   }
@@ -1178,196 +1197,126 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   /* ---------- bento overview ---------- */
   .bento {
     display: grid;
-    gap: 12px;
-    margin-top: 40px;
+    gap: 10px;
+    max-width: 920px;
+    margin: 36px auto 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     text-align: left;
   }
-
   .tile {
-    position: relative;
     overflow: hidden;
-    border-radius: 24px;
-    padding: 16px;
-    min-height: 150px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
-    isolation: isolate;
-    transition: transform 0.2s ease;
+    border-radius: 20px;
+    background: white;
+    transition: box-shadow 0.2s;
   }
-
   .tile:hover {
-    transform: translateY(-2px);
+    box-shadow: 0 6px 20px #11182720;
   }
-
-  .lab {
-    font-size: 12px;
-    font-family: "Geist Mono", monospace;
-    letter-spacing: 0.04em;
-    opacity: 0.85;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .tile-title {
-    display: block;
-    font-size: clamp(19px, 2.2vw, 28px);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-  }
-
-  .tile-meta {
-    display: block;
-    font-size: 13px;
-    opacity: 0.75;
-    margin-top: 4px;
-  }
-
-  .go {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
+  .pair {
+    grid-column: 1 / -1;
     display: grid;
-    place-items: center;
-    font-size: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab,
+  .side {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    font-weight: 600;
+  }
+  .lab small {
+    font:
+      13px "Geist Mono",
+      monospace;
+    color: var(--mut);
+  }
+  .lab svg {
+    margin-left: auto;
+  }
+  .pair .lab {
+    grid-column: 1 / -1;
+  }
+  .side {
+    position: relative;
+    isolation: isolate;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(13px, 2vw, 18px);
+    line-height: 1.2;
+    min-height: 84px;
+    padding-inline: 6px;
+  }
+  .side svg {
+    font-size: 24px;
     flex: none;
   }
-
-  .t-dev {
-    grid-column: span 2;
-    background: #04140d;
-    color: #dcfce7;
-    min-height: 220px;
-  }
-
-  .mini-term {
-    display: grid;
-    gap: 4px;
-    font-family: "Geist Mono", monospace;
-    font-size: 13px;
-    color: #86efac;
-  }
-
-  .mini-term b {
-    color: var(--c-dev);
-  }
-
-  .t-cm {
-    grid-column: span 2;
-    color: #fff;
-    background: #4a0f5a;
-  }
-
-  .tile-bg {
+  .side img {
+    min-width: 0;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 18% 40%;
-    z-index: -1;
-  }
-
-  .cm-text {
-    margin-left: auto;
-    max-width: 62%;
-    text-align: right;
-  }
-
-  .t-fl {
-    background: #0d4f45;
-    color: #ecfdf8;
-  }
-
-  .tile-shot {
-    position: absolute;
-    right: -35%;
-    bottom: -10%;
-    width: 125%;
-    height: auto;
-    border-radius: 10px;
     z-index: -1;
     opacity: 0.5;
-    transform: rotate(-6deg);
   }
-
-  .t-biz {
-    background: #fff;
-    color: #0f172a;
+  .pair-dev .side {
+    background: #062519;
+    color: #bbf7d0;
   }
-
-  .t-biz .go {
-    background: #eef1f5;
+  .pair-dev .side:last-child {
+    background: #390a49;
+    color: white;
   }
-
-  .logos {
-    display: flex;
-    gap: 10px;
-    font-size: 28px;
-    color: #334155;
-    margin-bottom: 8px;
+  .pair-business .side {
+    background: #0d4f45;
+    color: white;
   }
-
-  .t-pv {
-    grid-column: span 2;
-    background: #f3eee8;
-    color: #3d2a1d;
+  .pair-business .side:last-child {
+    background: #233450;
+    color: #e0eaff;
   }
-
-  .ph-mini {
-    position: absolute;
-    right: 14px;
-    top: 14px;
-    bottom: 14px;
-    width: 30%;
-    border-radius: 14px;
-    border: 2px dashed #b9b2aa;
-    background: repeating-linear-gradient(
-      45deg,
-      #ece6df 0 10px,
-      #e4ddd5 10px 20px
-    );
-    display: grid;
-    place-items: center;
-    font-size: 26px;
-    color: #8f877e;
+  .pair-social .side {
+    background: #dceeff;
+    color: #075bb9;
   }
-
-  .t-pv .lab,
-  .pv-text {
-    width: 62%;
+  .pair-social .side:last-child {
+    background: #ffead8;
+    color: #a13712;
   }
-
-  .t-cv {
-    background: #0c0d10;
-    color: #fff;
-  }
-
+  .t-cv,
   .t-sup {
-    background: #ff5e5b;
-    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 4px;
+    font-weight: 600;
+    font-size: clamp(13px, 2vw, 17px);
   }
-
-  @media (min-width: 900px) {
+  @media (width < 760px) {
     .bento {
-      margin-top: 48px;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: 190px;
+      margin-right: 44px;
     }
-
-    .tile {
-      padding: 18px;
-      border-radius: 26px;
+    .side {
+      font-size: clamp(12px, 3.4vw, 16px);
+      padding-inline: 2px;
+      text-wrap: balance;
     }
-
-    .t-dev {
-      grid-row: span 2;
+  }
+  @media (min-width: 760px) {
+    .pair {
+      grid-template-columns: 26% 1fr 1fr;
+    }
+    .pair .lab {
+      grid-column: auto;
+      padding-inline: 20px;
+    }
+    .side {
+      flex-direction: row;
+      min-height: 80px;
     }
   }
 
@@ -1384,7 +1333,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     scroll-snap-align: start;
   }
 
-  .s-dev {
+  #dev {
     margin-top: 24px;
   }
 
@@ -1512,7 +1461,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
       padding: 110px 0 140px;
     }
 
-    .s-dev {
+    #dev {
       margin-top: 40px;
     }
 
@@ -1532,13 +1481,39 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     }
   }
 
+  .card.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    min-height: calc(100dvh - var(--facets-scroll-padding));
+  }
+  .panel {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: 64px 0 96px;
+    container-type: inline-size;
+  }
+  .panel h2 {
+    font-size: clamp(32px, 10cqi, 80px);
+    text-wrap: balance;
+  }
+  @media (min-width: 900px) {
+    .card.split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .panel {
+      padding: 80px 0 110px;
+    }
+  }
+
   /* ---------- 01 dev ---------- */
-  .s-dev .card {
+  .s-dev {
     background: #04140d;
     color: #dcfce7;
   }
 
-  .s-dev .card::before {
+  .s-dev::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -1684,13 +1659,13 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     border: 1px solid rgba(134, 239, 172, 0.25);
   }
 
-  /* ---------- 02 codemonument ---------- */
-  .s-cm .card {
+  /* ---------- Dev · CodeMonument ---------- */
+  .s-cm {
     background: #12001a;
     color: #fdf4ff;
   }
 
-  .s-cm .card::before {
+  .s-cm::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -1733,16 +1708,19 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   }
 
   .s-cm h2 {
-    font-family: "Syne", sans-serif;
-    font-weight: 800;
+    font-family: "Geist", system-ui, sans-serif;
+    font-weight: 700;
     letter-spacing: -0.04em;
     /* Sized so the wordmark stays on one line down to 300px. */
-    font-size: clamp(20px, 6.8vw, 104px);
+    font-size: clamp(24px, 10cqi, 80px);
     white-space: nowrap;
   }
 
   .s-cm h2 small {
     display: block;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.4;
     font-family: "Geist Mono", monospace;
     font-size: clamp(13px, 1.4vw, 16px);
     font-weight: 400;
@@ -1753,7 +1731,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
 
   .monument {
     position: relative;
-    width: min(70vw, 340px);
+    width: min(55%, 240px);
     margin: 28px auto 0;
   }
 
@@ -1780,6 +1758,11 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     background: radial-gradient(rgba(217, 70, 239, 0.6), transparent 70%);
     filter: blur(8px);
     z-index: -1;
+  }
+
+  .s-cm .apps {
+    max-width: 550px;
+    gap: 18px 10px;
   }
 
   .s-cm .sq {
@@ -1866,19 +1849,19 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     border-color: rgba(240, 171, 252, 0.7);
   }
 
-  @media (min-width: 720px) {
+  @container (min-width: 540px) {
     .blog {
       grid-template-columns: 1fr 1fr;
     }
   }
 
-  /* ---------- 03 freelancing ---------- */
-  .s-fl .card {
+  /* ---------- Business · Freelancing ---------- */
+  .s-fl {
     background: #fff;
     color: #0b1f1c;
   }
 
-  .s-fl .card::before {
+  .s-fl::before {
     content: "";
     position: absolute;
     inset: auto 0 0 0;
@@ -1920,7 +1903,7 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
 
   .laptop {
     display: block;
-    width: min(92%, 820px);
+    width: min(90%, 820px);
     margin: 48px auto 0;
   }
 
@@ -1959,13 +1942,13 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     border-radius: 0 0 8px 8px;
   }
 
-  /* ---------- 04 business ---------- */
-  .s-biz .card {
+  /* ---------- Business · Contacts ---------- */
+  .s-biz {
     background: #1e293b;
     color: #e2e8f0;
   }
 
-  .s-biz .card::before {
+  .s-biz::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2006,51 +1989,109 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
   }
 
   .card3 {
-    aspect-ratio: 1.75;
-    background: #f8fafc;
-    color: #0f172a;
-    border-radius: 14px;
-    padding: 22px;
+    --paper: #fff;
+    --accent: #0a66c2;
+    display: block;
+    overflow: hidden;
+    background: var(--paper);
+    color: #142237;
+    border-radius: 16px;
     text-align: left;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 40px 60px -30px rgba(0, 0, 0, 0.7);
-    transition: transform 0.3s ease;
+    box-shadow: 0 40px 60px -30px rgb(0 0 0 / 65%);
   }
 
-  .cards3 li:last-child .card3 {
-    background: #0f172a;
-    color: #f1f5f9;
-    border: 1px solid #334155;
+  .card3.xing {
+    --paper: #0e2429;
+    --accent: #d4ef63;
+    color: #f1faf9;
+    border: 1px solid #325155;
   }
 
-  .top {
+  .profile-cover {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
+    justify-content: space-between;
+    height: 76px;
+    padding: 14px 20px;
+    background:
+      radial-gradient(
+        ellipse 42% 200% at 45% -75%,
+        #c9e5f5 62%,
+        transparent 63%
+      ),
+      radial-gradient(
+        ellipse 55% 210% at 63% 155%,
+        #5592bd 60%,
+        transparent 61%
+      ),
+      linear-gradient(110deg, #8ebbd2, #09497f);
+  }
+
+  .xing .profile-cover {
+    background: linear-gradient(
+      120deg,
+      #00595e 32%,
+      #007c76 32% 46%,
+      #0a454b 46% 63%,
+      #b4d934 63% 71%,
+      #006669 71%
+    );
+  }
+
+  .profile-cover img {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--paper);
+    margin-top: 12px;
+  }
+
+  .xing .profile-cover img {
+    border-radius: 16px;
   }
 
   .card3-logo {
-    font-size: 36px;
+    color: white;
+    font-size: 34px;
   }
 
-  .nm {
-    font-family: "Newsreader", serif;
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.05;
+  .profile-info {
+    display: grid;
+    gap: 4px;
+    padding: 42px 22px 16px;
+    font-size: 14px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .profile-info strong {
+    font-size: 22px;
+    letter-spacing: -0.03em;
+  }
+  .profile-info span {
+    opacity: 0.82;
   }
 
   .url {
-    font-family: "Geist Mono", monospace;
-    font-size: 12.5px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    opacity: 0.85;
-    overflow-wrap: anywhere;
+    justify-content: space-between;
+    margin: 0 22px;
+    padding: 11px 0 14px;
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .url svg {
+    font-size: 18px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card3 {
+      transition: transform 0.3s ease;
+    }
   }
 
   .slow {
@@ -2092,8 +2133,8 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     }
   }
 
-  /* ---------- 05 private ---------- */
-  .s-pv .card {
+  /* ---------- Social Media ---------- */
+  .s-pv {
     background: #faf1e4;
     color: #3d1f0f;
   }
@@ -2115,6 +2156,38 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     color: #c2410c;
   }
 
+  .s-sky {
+    background: linear-gradient(#cce7ff, #f6fbff);
+    color: #06386e;
+  }
+  .s-sky .eyebrow {
+    background: #ffffffa8;
+  }
+  .s-sky .eyebrow i {
+    background: #0966cb;
+    color: white;
+  }
+  .personal-bluesky {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(88%, 380px);
+    margin: 48px auto 0;
+    text-wrap: balance;
+    font-size: 18px;
+  }
+  .personal-bluesky svg {
+    font-size: clamp(90px, 26cqi, 156px);
+    color: #1185fe;
+  }
+  .personal-bluesky strong {
+    font-size: clamp(20px, 5cqi, 30px);
+  }
+  .personal-bluesky:hover strong {
+    text-decoration: underline;
+  }
+
   .film {
     position: relative;
     display: grid;
@@ -2132,11 +2205,13 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     left: 0;
     right: 0;
     height: 10px;
-    background: repeating-linear-gradient(
-      90deg,
-      transparent 0 10px,
-      #faf1e4 10px 20px
-    );
+    background: linear-gradient(
+        90deg,
+        transparent 25%,
+        #faf1e4 25% 75%,
+        transparent 75%
+      )
+      0 0 / 20px 100% round no-repeat;
     opacity: 0.8;
   }
 
@@ -2148,94 +2223,42 @@ const privateFrameIcons = ["ph:camera", "ph:fork-knife", "ph:instagram-logo"];
     bottom: 8px;
   }
 
-  .frame {
-    border-radius: 6px;
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 8px;
-    color: #fff;
-    font-size: 34px;
-    text-align: center;
-  }
-
-  .placeholder {
-    width: min(100%, 260px);
-    aspect-ratio: 3 / 4;
-    margin: 0;
-    padding: 16px;
-    background: repeating-linear-gradient(
-      45deg,
-      #e9e6e2 0 12px,
-      #dedad5 12px 24px
-    );
-    border: 2px dashed #9b958e;
-    color: #6f6962;
-  }
-
-  .placeholder figcaption {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
   .frames {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    width: min(100%, 520px);
+    gap: 16px;
+    width: min(100%, 480px);
+    text-align: left;
   }
-
-  .frames .frame {
-    aspect-ratio: 1;
-    padding: 8px;
-    transition: transform 0.2s ease;
-  }
-
-  .frames .frame:hover,
-  .frames .frame:focus-visible {
-    transform: translateY(-3px);
-  }
-
-  .handle {
-    font-size: 11px;
-    line-height: 1.2;
+  .frame {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff6e9;
     overflow-wrap: anywhere;
   }
-
-  .f1 {
-    background: linear-gradient(160deg, #304d63, #8aa4b4 60%, #e9c99b);
+  .frame img {
+    width: min(30%, 100px);
+    height: auto;
+    border-radius: 5px;
   }
-
-  .f2 {
-    background: linear-gradient(160deg, #8b3a1f, #d9823f 55%, #f5d39b);
+  .frame:hover .handle,
+  .frame:focus-visible .handle {
+    text-decoration: underline;
   }
-
-  .f3 {
-    background: linear-gradient(160deg, #2a2a2a, #6f5a4a 60%, #c9a27a);
-  }
-
-  @media (min-width: 760px) {
-    .film {
-      grid-template-columns: auto auto;
-      justify-content: center;
-      align-items: end;
-      gap: 18px;
-    }
-
-    .placeholder {
-      width: clamp(200px, 22vw, 290px);
-    }
-
+  @container (min-width: 510px) {
     .frames {
-      width: auto;
-      grid-template-columns: repeat(3, clamp(130px, 15vw, 200px));
-      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
     }
-
-    .handle {
-      font-size: 13px;
+    .frame {
+      flex-direction: column;
+      text-align: center;
+      font-size: 12px;
+    }
+    .frame img {
+      width: 100%;
     }
   }
 

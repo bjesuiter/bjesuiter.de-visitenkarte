@@ -3,16 +3,8 @@
 // facets layout shows on top of them. Copy is provisional and kept short.
 import type { SupportedLocale } from "./profiles";
 
-export type FacetId =
-  "dev" | "codemonument" | "freelancing" | "business" | "private";
-
-export const facetOrder: FacetId[] = [
-  "dev",
-  "codemonument",
-  "freelancing",
-  "business",
-  "private",
-];
+export const facetOrder = ["dev", "business", "social"] as const;
+export type FacetId = (typeof facetOrder)[number];
 
 export interface PinnedRepo {
   name: string;
@@ -122,15 +114,16 @@ export interface FacetsCopy {
   portraitAlt: string;
   overviewAriaLabel: string;
   facetLabels: Record<FacetId, string>;
-  tiles: Record<FacetId, { title: string; meta: string }>;
+  codingIdentity: string;
+  professionalContacts: string;
   devKicker: string;
   pinnedCaption: string;
-  codemonumentKicker: string;
   crystalAlt: string;
   latestPostsLabel: string;
   consultingAlt: string;
+  personalBluesky: string;
+  xingRole: string;
   businessNote: string;
-  phonePlaceholder: string;
   endTitle: string;
   cvOpen: string;
   cvPrint: string;
@@ -146,34 +139,20 @@ const copyDe: FacetsCopy = {
   cvLabel: "Lebenslauf",
   supportLabel: "Support",
   heroLine1: "Ein Mensch.",
-  heroLine2: "Fünf Facetten.",
+  heroLine2: "Drei Facetten.",
   portraitAlt: "Porträt von Benjamin Jesuiter",
   overviewAriaLabel: "Übersicht der Facetten",
-  facetLabels: {
-    dev: "Dev",
-    codemonument: "CodeMonument",
-    freelancing: "Freelance",
-    business: "XING & LinkedIn",
-    private: "Privat",
-  },
-  tiles: {
-    dev: { title: "Code & Pakete", meta: "github · npm · bluesky · x" },
-    codemonument: {
-      title: "Open Source, in English",
-      meta: "github · jsr · npm · blog",
-    },
-    freelancing: { title: "Beratung", meta: "consulting.jesuiter.com" },
-    business: { title: "Netzwerke", meta: "" },
-    private: { title: "Fotos & Food", meta: "3× Instagram" },
-  },
+  facetLabels: { dev: "Dev", business: "Business", social: "Social Media" },
+  codingIdentity: "Englischsprachige Coding-Identität",
+  professionalContacts: "Berufliche Kontakte",
   devKicker: "Fullstack & Web",
   pinnedCaption: "Gepinnt auf GitHub",
-  codemonumentKicker: "OSS · English",
   crystalAlt: "Amethyst-Kristall aus dem CodeMonument-Banner",
   latestPostsLabel: "Neu im Blog",
   consultingAlt: "Startseite von consulting.jesuiter.com",
+  personalBluesky: "Auf Bluesky interagiere ich mit deutscher Politik.",
+  xingRole: "Software-Entwickler · Leipzig",
   businessNote: "Antwort hier eher langsam",
-  phonePlaceholder: "Platzhalter · privates Handyfoto",
   endTitle: "Lebenslauf & Support",
   cvOpen: "Lebenslauf öffnen",
   cvPrint: "Drucken / PDF",
@@ -189,34 +168,20 @@ const copyEn: FacetsCopy = {
   cvLabel: "CV",
   supportLabel: "Support",
   heroLine1: "One person.",
-  heroLine2: "Five facets.",
+  heroLine2: "Three facets.",
   portraitAlt: "Portrait of Benjamin Jesuiter",
   overviewAriaLabel: "Overview of the facets",
-  facetLabels: {
-    dev: "Dev",
-    codemonument: "CodeMonument",
-    freelancing: "Freelance",
-    business: "XING & LinkedIn",
-    private: "Private",
-  },
-  tiles: {
-    dev: { title: "Code & packages", meta: "github · npm · bluesky · x" },
-    codemonument: {
-      title: "Open source, in English",
-      meta: "github · jsr · npm · blog",
-    },
-    freelancing: { title: "Consulting", meta: "consulting.jesuiter.com" },
-    business: { title: "Networks", meta: "" },
-    private: { title: "Photos & food", meta: "3× Instagram" },
-  },
+  facetLabels: { dev: "Dev", business: "Business", social: "Social Media" },
+  codingIdentity: "English-speaking coding identity",
+  professionalContacts: "Professional contacts",
   devKicker: "Full-stack & web",
   pinnedCaption: "Pinned on GitHub",
-  codemonumentKicker: "OSS · English",
   crystalAlt: "Amethyst crystal from the CodeMonument banner",
   latestPostsLabel: "Latest posts",
   consultingAlt: "Home page of consulting.jesuiter.com",
+  personalBluesky: "On Bluesky I engage with German politics.",
+  xingRole: "Software developer · Leipzig",
   businessNote: "Slower replies here",
-  phonePlaceholder: "Placeholder · private phone photo",
   endTitle: "CV & support",
   cvOpen: "Open CV",
   cvPrint: "Print / PDF",

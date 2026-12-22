@@ -4,6 +4,19 @@ export interface ProfileLink {
   label: string;
 }
 
+export const codeMonumentVideoLinks: ProfileLink[] = [
+  {
+    href: "https://www.twitch.tv/codemonument",
+    icon: "simple-icons:twitch",
+    label: "Twitch: codemonument",
+  },
+  {
+    href: "https://www.youtube.com/@codemonument",
+    icon: "simple-icons:youtube",
+    label: "YouTube: @codemonument",
+  },
+];
+
 export interface ProfileSection {
   id: string;
   title: string;

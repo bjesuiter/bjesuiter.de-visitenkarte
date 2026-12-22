@@ -7,25 +7,18 @@ test.skip(
   "facets homepage is only built with FACETS_HOMEPAGE=true",
 );
 
-const facetIds = [
-  "dev",
-  "codemonument",
-  "freelancing",
-  "business",
-  "private",
-] as const;
-
+const facetIds = ["dev", "business", "social"] as const;
 const homepageCases = [
   {
     path: "/de/",
-    heading: /Ein Mensch\.\s*Fünf Facetten\./,
+    heading: /Ein Mensch\.\s*Drei Facetten\./,
     cvHref: "/de/lebenslauf/",
     supportHref: "/de/support/",
     languageSwitchHref: "/en/",
   },
   {
     path: "/en/",
-    heading: /One person\.\s*Five facets\./,
+    heading: /One person\.\s*Three facets\./,
     cvHref: "/en/cv/",
     supportHref: "/en/support/",
     languageSwitchHref: "/de/",
@@ -36,7 +29,7 @@ const profileHrefs = [
   "https://github.com/bjesuiter",
   "https://www.npmjs.com/~bjesuiter",
   "https://bsky.app/profile/bjesuiter.de",
-  "https://x.com/jesuiterb",
+  "https://x.com/codemonument",
   "https://github.com/codemonument",
   "https://jsr.io/@codemonument",
   "https://consulting.jesuiter.com/",
@@ -147,6 +140,17 @@ for (const homepage of homepageCases) {
       );
 
       for (const id of facetIds) {
+        const panels = page.locator(`#${id} > .split > .panel`);
+        await expect(panels).toHaveCount(2);
+        const [left, right] = await panels.evaluateAll((nodes) =>
+          nodes.map((node) => node.getBoundingClientRect()),
+        );
+        if (page.viewportSize()!.width >= 900) {
+          expect(left.top).toBeCloseTo(right.top);
+          expect(left.right).toBeCloseTo(right.left);
+        } else {
+          expect(left.bottom).toBeCloseTo(right.top);
+        }
         await expect(page.locator(`section#${id}`)).toHaveCount(1);
         await expect(
           page.locator(`.bento a[href="#${id}"]`),
@@ -154,6 +158,25 @@ for (const homepage of homepageCases) {
         ).toHaveCount(1);
       }
 
+      await expect(
+        page.locator('a[href="https://x.com/jesuiterb"]'),
+      ).toHaveCount(0);
+      await expect(
+        page.locator(
+          '#social .s-sky a[href="https://bsky.app/profile/bjesuiter.de"]',
+        ),
+      ).toHaveCount(1);
+      await expect(
+        page.locator('#social .s-pv a[href*="instagram.com"]'),
+      ).toHaveCount(3);
+      for (const href of [
+        "https://www.twitch.tv/codemonument",
+        "https://www.youtube.com/@codemonument",
+      ]) {
+        await expect(
+          page.locator(`#codemonument a[href="${href}"] svg`),
+        ).toBeVisible();
+      }
       for (const href of profileHrefs) {
         await expect(
           page.locator(`a[href="${href}"]`).first(),
@@ -161,6 +184,21 @@ for (const homepage of homepageCases) {
         ).toBeAttached();
       }
 
+      const destinations = page.locator('.facets a[href]:not([href^="#"])');
+      expect(
+        await destinations.evaluateAll((links) =>
+          links
+            .filter(
+              (link) =>
+                link.getAttribute("target") !== "_blank" ||
+                !link.matches('[rel~="noopener"]'),
+            )
+            .map((link) => link.getAttribute("href")),
+        ),
+      ).toEqual([]);
+      await expect(
+        page.locator('.facets a[href^="#"][target="_blank"]'),
+      ).toHaveCount(0);
       const nav = page.locator(".pill");
       await expect(nav.locator(`a[href="${homepage.cvHref}"]`)).toBeVisible();
       await expect(
@@ -170,9 +208,15 @@ for (const homepage of homepageCases) {
         nav.locator(`a[href="${homepage.languageSwitchHref}"]`),
       ).toBeVisible();
 
-      await expect(
-        page.locator('[data-placeholder="phone-photo"]'),
-      ).toBeVisible();
+      await expect(page.locator("#private .frames a img")).toHaveCount(3);
+      const portraits = await page
+        .locator("#business .profile-cover img")
+        .evaluateAll((images) =>
+          images.map((image) => image.getAttribute("src")),
+        );
+      expect(portraits).toHaveLength(2);
+      expect(portraits[0]).toBeTruthy();
+      expect(portraits[1]).toBe(portraits[0]);
       await expect(page.locator("body")).not.toContainText(/Bühne/);
 
       await expectNoHorizontalOverflow(page);
@@ -187,7 +231,7 @@ test.describe("root path", () => {
     await open(page, "/");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText(
-      /Fünf Facetten/,
+      /Drei Facetten/,
     );
   });
 });
@@ -275,27 +319,50 @@ test.describe("fragment anchors", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/de/#cv-support");
     const menu = page.locator(".section-menu");
-    const summary = menu.locator("summary");
-    const compact = await summary.isVisible();
-    if (compact) await summary.click();
+    const toggle = menu.locator("button");
+    const compact = page.viewportSize()!.width < 1280;
+    if (compact) await toggle.click();
+    else await toggle.hover();
 
     for (const id of ["home", ...facetIds, "cv-support"]) {
       await expect(menu.locator(`a[href="#${id}"]`)).toBeVisible();
     }
 
-    await menu.locator('a[href="#codemonument"]').click();
-    await expect(page).toHaveURL(/#codemonument$/);
-    await expect(page.locator("#codemonument-title")).toBeInViewport();
-    if (compact) await expect(menu).not.toHaveAttribute("open");
-    if (compact) await summary.click();
+    await menu.locator('a[href="#business"]').click();
+    await expect(page).toHaveURL(/#business$/);
+    await expect(page.locator("#business-title")).toBeInViewport();
+    if (compact) await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    if (compact) await toggle.click();
     await menu.getByRole("link", { name: "Home" }).click();
     await expect(page).toHaveURL(/#home$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    if (compact) await summary.click();
+    if (compact) await toggle.click();
     await expect(menu.locator('a[href="#home"]')).toHaveAttribute(
       "aria-current",
       "location",
     );
+  });
+
+  test("the timeline reveals labels on hover and scroll or toggles on tap", async ({
+    page,
+  }) => {
+    await open(page, "/de/");
+    const toggle = page.locator(".section-menu button");
+    const labels = page.locator(".section-menu a span").first();
+    await expect(labels).toHaveCSS("opacity", "0");
+    if (page.viewportSize()!.width < 1280) {
+      await toggle.click();
+      await expect(labels).toHaveCSS("opacity", "1");
+      await toggle.click();
+    } else {
+      await toggle.hover();
+      await expect(labels).toHaveCSS("opacity", "1");
+      await page.mouse.move(20, 20);
+      await expect(labels).toHaveCSS("opacity", "0");
+      await page.evaluate(() => window.scrollTo(0, 500));
+      await expect(labels).toHaveCSS("opacity", "1");
+    }
+    await expect(labels).toHaveCSS("opacity", "0");
   });
 
   test("the side indicator follows scrolling between section anchors", async ({
@@ -304,10 +371,6 @@ test.describe("fragment anchors", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, "/de/#dev");
     const menu = page.locator(".section-menu");
-    if (await menu.locator("summary").isVisible()) {
-      await menu.locator("summary").click();
-    }
-
     await expect(menu.locator('a[href="#dev"]')).toHaveAttribute(
       "aria-current",
       "location",
@@ -334,13 +397,16 @@ test.describe("fragment anchors", () => {
     });
     await page.evaluate(() => {
       const dev = document.getElementById("dev")!.getBoundingClientRect().top;
-      const cm = document
-        .getElementById("codemonument")!
+      const business = document
+        .getElementById("business")!
         .getBoundingClientRect().top;
       const padding = parseFloat(
         getComputedStyle(document.documentElement).scrollPaddingTop,
       );
-      window.scrollBy({ top: (dev + cm) / 2 - padding, behavior: "instant" });
+      window.scrollBy({
+        top: (dev + business) / 2 - padding,
+        behavior: "instant",
+      });
     });
     await expect
       .poll(async () => {
@@ -376,8 +442,8 @@ test("scrolling near each facet snaps its top below the navigation", async ({
 });
 
 for (const [first, next] of [
-  ["dev", "codemonument"],
-  ["private", "cv-support"],
+  ["dev", "business"],
+  ["social", "cv-support"],
 ] as const) {
   test(`a fast wheel gesture flicks between ${first} and ${next}`, async ({
     page,
@@ -424,10 +490,9 @@ test.describe("deck motion", () => {
     });
 
     const pairs = [
-      ["dev", "codemonument"],
-      ["codemonument", "freelancing"],
-      ["freelancing", "business"],
-      ["business", "private"],
+      ["dev", "business"],
+      ["business", "social"],
+      ["social", "cv-support"],
     ] as const;
 
     for (const [heldId, nextId] of pairs) {
@@ -472,7 +537,7 @@ test.describe("deck motion", () => {
     await page.keyboard.press("Tab");
     const link = page.locator("#dev .app").last();
     await link.focus();
-    await scrollNextStageTo(page, "codemonument", 0.5);
+    await scrollNextStageTo(page, "business", 0.5);
     const held = await cardState(page, "dev");
     expect(held.transform).toBe("none");
 
@@ -517,13 +582,13 @@ test.describe("deck motion", () => {
         });
       }
 
-      await scrollNextStageTo(page, "codemonument", 0.5);
+      await scrollNextStageTo(page, "business", 0.5);
       const held = await cardState(page, "dev");
       expect(held.transform).toBe("none");
 
       const gap = await page.evaluate(() => {
         const dev = document.querySelector("#dev > .card")!;
-        const next = document.querySelector("#codemonument > .card")!;
+        const next = document.querySelector("#business > .card")!;
         return (
           dev.getBoundingClientRect().bottom - next.getBoundingClientRect().top
         );
@@ -535,16 +600,22 @@ test.describe("deck motion", () => {
       for (const id of facetIds) {
         const lastLink = page.locator(`#${id} a`).last();
         await lastLink.scrollIntoViewIfNeeded();
-        const box = (await lastLink.boundingBox())!;
-        expect(
-          await topElementIsInside(
-            page,
-            box.x + box.width / 2,
-            box.y + box.height / 2,
-            id,
-          ),
-          `last link in ${id} is reachable`,
-        ).toBe(true);
+        // A scroll briefly expands the desktop timeline over the right panel.
+        await expect
+          .poll(
+            async () =>
+              lastLink.evaluate((link) => {
+                const box = link.getBoundingClientRect();
+                return link.contains(
+                  document.elementFromPoint(
+                    box.x + box.width / 2,
+                    box.y + box.height / 2,
+                  ),
+                );
+              }),
+            { message: `last link in ${id} is reachable` },
+          )
+          .toBe(true);
       }
       await expectNoHorizontalOverflow(page);
     });
