@@ -38,30 +38,19 @@ keep their existing browser redirects. See
 
 ## Production and rollback
 
-`bjesuiter.dev` is the canonical site and the production Worker's
-[Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+The production Worker `bjesuiter-de-visitenkarte` serves both `bjesuiter.dev`
+(canonical) and `bjesuiter.de` as
+[Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 From the approved revision, run `bun run test` and then
 `bun run build && bun run cf deploy ./dist` in the personal account.
-Check the production hostname, HTTPS redirect, and key routes after deploying.
+Check HTTPS and key routes on both apex domains after deploying.
 
-The `bjesuiter_dev_https` Single Redirect matches HTTP requests to the apex,
-returns 301 to `concat("https://bjesuiter.dev", http.request.uri.path)` and
-preserves the query string.
+The `bjesuiter_dev_https` Single Redirect matches HTTP requests to the
+`bjesuiter.dev` apex, returns 301 to the same path over HTTPS and preserves
+the query string.
 
-To roll back to the previous origin, detach the Custom Domain and restore the
-DNS-only apex records `A 69.67.170.170` and `AAAA 2602:f70f::1`. Preserve the
-apex SPF TXT record.
-
-## Legacy hostnames
-
-`bjesuiter.de` still uses the `mainns` nameservers and Deno Deploy.
-`www.bjesuiter.de` presented an expired certificate during verification.
-`www.bjesuiter.dev` has no DNS record. If these hostnames should redirect to
-`bjesuiter.dev`, provide valid TLS and a path- and query-preserving 301 for
-each redirecting host.
-
-To serve those redirects at Cloudflare, `.de` first needs an approved
-[nameserver migration](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
-with a complete DNS inventory and a DNSSEC check. In an active zone, use a
-proxied DNS record for each redirecting hostname and a host-scoped
-[Single Redirect](https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/).
+To roll back one hostname, verify the previous origin still serves it,
+detach only that Custom Domain and restore its DNS-only apex records
+`A 69.67.170.170` and `AAAA 2602:f70f::1`. Preserve all unrelated records,
+including the `bjesuiter.dev` SPF TXT record. Remove the detached hostname
+from the production domains list before deploying again.
